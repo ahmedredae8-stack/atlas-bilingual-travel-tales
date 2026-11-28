@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Keep public magazine reading separate from the authenticated editorial studio, and enforce publishing roles through Lovable Cloud policies so public pages stay fast while editorial actions remain protected.
