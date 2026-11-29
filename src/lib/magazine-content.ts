@@ -1,8 +1,8 @@
 import type { MagazinePublication, PublicStory } from "@/lib/magazine-types";
 
 export const defaultMagazineSettings = {
-  nameAr: "رِحْلة",
-  nameEn: "RIHLA",
+  nameAr: "السياحة اليوم",
+  nameEn: "Tourism Today",
   taglineAr: "مجلة تفتح لك العالم",
   taglineEn: "A magazine for the way out there",
   logoUrl: null,
@@ -10,7 +10,7 @@ export const defaultMagazineSettings = {
 
 const editorialAuthor = {
   id: "editorial",
-  fullName: "فريق رِحْلة",
+  fullName: "فريق السياحة اليوم",
   avatarUrl: null,
   bio: "حكايات نكتبها من الطريق، وملاحظات نحتفظ بها لكل رحلة قادمة.",
 };

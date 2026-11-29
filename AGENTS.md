@@ -31,3 +31,4 @@ use the editor.
 
 ## Architecture
 - Keep public magazine reading separate from the authenticated editorial studio, and enforce publishing roles through Lovable Cloud policies so public pages stay fast while editorial actions remain protected.
+- Keep shared presentation chrome and a single root-mounted auth session provider separate from public story data, so navigation stays in sync without making editorial controls part of public pages.

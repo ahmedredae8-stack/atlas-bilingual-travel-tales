@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { magazineCopy, type MagazineCopyKey } from "@/lib/magazine-copy";
 import type { MagazineLocale } from "@/lib/magazine-types";
 
-const LANGUAGE_KEY = "rihla-language";
+const LANGUAGE_KEY = "tourism-today-language";
 
 export function useMagazineLocale() {
   const [locale, setLocaleState] = useState<MagazineLocale>("ar");

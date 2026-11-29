@@ -7,7 +7,7 @@ import type { ContentBlock, MagazinePublication, PublicAuthor, PublicStory, Writ
 type ArticleRow = Database["public"]["Tables"]["articles"]["Row"];
 type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
-function parseContentBlocks(value: Json): ContentBlock[] {
+async function parseContentBlocks(value: Json): Promise<ContentBlock[]> {
   if (!Array.isArray(value)) return [];
 
   const blocks: ContentBlock[] = [];
@@ -42,7 +42,8 @@ function parseContentBlocks(value: Json): ContentBlock[] {
       const alt = block["alt"];
       if (typeof path !== "string" || typeof alt !== "string") continue;
       const caption = block["caption"];
-      blocks.push({ type, path, alt, ...(typeof caption === "string" ? { caption } : {}) });
+      const url = await signedMediaUrl(path);
+      blocks.push({ type, path, alt, ...(typeof caption === "string" ? { caption } : {}), ...(url ? { url } : {}) });
     }
   }
   return blocks;
@@ -80,9 +81,11 @@ async function toPublicStory(
   profiles: Map<string, ProfileRow>,
 ): Promise<PublicStory> {
   const profile = profiles.get(row.author_id);
-  const [coverUrl, avatarUrl] = await Promise.all([
+  const [coverUrl, avatarUrl, contentAr, contentEn] = await Promise.all([
     signedMediaUrl(row.cover_path),
     signedMediaUrl(profile?.avatar_path ?? null),
+    parseContentBlocks(row.content_ar),
+    parseContentBlocks(row.content_en),
   ]);
 
   return {
@@ -101,8 +104,8 @@ async function toPublicStory(
     readingMinutes: row.reading_minutes,
     featured: row.featured,
     publishedAt: row.published_at ?? row.scheduled_at ?? row.created_at,
-    contentAr: parseContentBlocks(row.content_ar),
-    contentEn: parseContentBlocks(row.content_en),
+    contentAr,
+    contentEn,
     seoTitleAr: row.seo_title_ar,
     seoTitleEn: row.seo_title_en,
     seoDescriptionAr: row.seo_description_ar,

@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { MagazineAuthProvider } from "@/lib/magazine-auth";
 
 function NotFoundComponent() {
   return (
@@ -78,11 +79,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Rihla — Travel Magazine" },
-      { name: "description", content: "Stories and guides for the curious traveler." },
-      { name: "author", content: "Rihla Editorial" },
-      { property: "og:title", content: "Rihla — Travel Magazine" },
-      { property: "og:description", content: "Stories and guides for the curious traveler." },
+      { title: "السياحة اليوم — مجلة سفر" },
+      { name: "description", content: "حكايات سفر ووجهات تستحق أن تُكتشف." },
+      { name: "author", content: "هيئة تحرير السياحة اليوم" },
+      { property: "og:title", content: "السياحة اليوم — مجلة سفر" },
+      { property: "og:description", content: "حكايات سفر ووجهات تستحق أن تُكتشف." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -125,8 +126,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <MagazineAuthProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </MagazineAuthProvider>
     </QueryClientProvider>
   );
 }
