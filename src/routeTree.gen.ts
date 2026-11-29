@@ -9,8 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WritersWriterIdRouteImport } from './routes/writers.$writerId'
+import { Route as StoriesSlugRouteImport } from './routes/stories.$slug'
 import { Route as IndexRouteImport } from './routes/index'
 
+const WritersWriterIdRoute = WritersWriterIdRouteImport.update({
+  id: '/writers/$writerId',
+  path: '/writers/$writerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesSlugRoute = StoriesSlugRouteImport.update({
+  id: '/stories/$slug',
+  path: '/stories/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,24 +31,32 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/stories/$slug': typeof StoriesSlugRoute
+  '/writers/$writerId': typeof WritersWriterIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/stories/$slug': typeof StoriesSlugRoute
+  '/writers/$writerId': typeof WritersWriterIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/stories/$slug': typeof StoriesSlugRoute
+  '/writers/$writerId': typeof WritersWriterIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/stories/$slug' | '/writers/$writerId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/stories/$slug' | '/writers/$writerId'
+  id: '__root__' | '/' | '/stories/$slug' | '/writers/$writerId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StoriesSlugRoute: typeof StoriesSlugRoute
+  WritersWriterIdRoute: typeof WritersWriterIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +68,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stories/$slug': {
+      id: '/stories/$slug'
+      path: '/stories/$slug'
+      fullPath: '/stories/$slug'
+      preLoaderRoute: typeof StoriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/writers/$writerId': {
+      id: '/writers/$writerId'
+      path: '/writers/$writerId'
+      fullPath: '/writers/$writerId'
+      preLoaderRoute: typeof WritersWriterIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StoriesSlugRoute: StoriesSlugRoute,
+  WritersWriterIdRoute: WritersWriterIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

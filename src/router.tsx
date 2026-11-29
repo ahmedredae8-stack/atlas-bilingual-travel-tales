@@ -10,6 +10,10 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Smooth cross-fade between pages where the browser supports View Transitions.
+    defaultViewTransition: true,
+    // Start loading a page as soon as the reader hovers or touches its link.
+    defaultPreload: "intent",
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
   });
