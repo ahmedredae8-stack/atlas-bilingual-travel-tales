@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpLeft, ArrowUpRight, Check, Link2, Minus, Plus, Share2 } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, Check, Eye, Link2, Minus, Plus, Share2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { MagazineFooter, MagazineHeader, MagazineStoryCard } from "@/components/magazine-shell";
 import { Reveal } from "@/components/reveal";
 import { useMagazineLocale } from "@/hooks/use-magazine-locale";
-import { getMagazinePublication, getPublicStory } from "@/lib/magazine.functions";
+import { getMagazinePublication, getPublicStory, recordArticleView } from "@/lib/magazine.functions";
 import { editorialStories, fallbackPublication } from "@/lib/magazine-content";
 import type { ContentBlock, MagazineSettings, PublicStory } from "@/lib/magazine-types";
 
@@ -71,6 +71,15 @@ function StoryBlock({ block, index }: { block: ContentBlock; index: number }) {
           {block.attribution ? <cite>{block.attribution}</cite> : null}
         </blockquote>
       );
+    case "callout":
+      return (
+        <aside className="my-8 rounded-2xl border border-editorial-teal/40 bg-editorial-sand/60 p-6 text-foreground">
+          {block.title ? <h4 className="font-display font-bold text-base text-editorial-teal-deep mb-2">{block.title}</h4> : null}
+          <p className="text-sm leading-7">{block.text}</p>
+        </aside>
+      );
+    case "divider":
+      return <hr className="my-10 border-border" />;
     case "link":
       return /^https?:\/\//i.test(block.url) ? (
         <a className="story-link" href={block.url} target="_blank" rel="noopener noreferrer nofollow">
@@ -100,6 +109,13 @@ function StoryPage() {
   const [activeId, setActiveId] = useState("");
   const ArrowIcon = locale === "ar" ? ArrowUpLeft : ArrowUpRight;
 
+  // تسجيل زيارة القصة في عداد الزيارات
+  useEffect(() => {
+    if (story?.slug) {
+      void recordArticleView({ data: { slug: story.slug } });
+    }
+  }, [story?.slug]);
+
   const blocks = useMemo<ContentBlock[]>(() => {
     if (!story) return [];
     const primary = locale === "ar" ? story.contentAr : story.contentEn;
@@ -115,7 +131,7 @@ function StoryPage() {
       const saved = Number(window.localStorage.getItem(SIZE_KEY));
       if (saved === 0 || saved === 1 || saved === 2) setSize(saved);
     } catch {
-      // ignore blocked storage
+      // ignore
     }
   }, []);
 
@@ -164,7 +180,7 @@ function StoryPage() {
     try {
       window.localStorage.setItem(SIZE_KEY, String(value));
     } catch {
-      // ignore blocked storage
+      // ignore
     }
   };
 
@@ -174,7 +190,7 @@ function StoryPage() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // clipboard can be blocked; the share button still works on phones
+      // ignore
     }
   };
 
@@ -184,7 +200,7 @@ function StoryPage() {
       try {
         await navigator.share({ title: locale === "ar" ? story.titleAr : story.titleEn, url: window.location.href });
       } catch {
-        // the reader closed the share sheet
+        // ignore
       }
       return;
     }
@@ -269,6 +285,15 @@ function StoryPage() {
             <time dateTime={story.publishedAt}>{date}</time>
             <span aria-hidden="true">·</span>
             <span>{story.readingMinutes} {t("readMinutes")}</span>
+            {story.viewCount ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 text-editorial-teal-deep font-semibold">
+                  <Eye className="h-3.5 w-3.5" />
+                  {story.viewCount} {locale === "ar" ? "قراءة" : "reads"}
+                </span>
+              </>
+            ) : null}
           </div>
         </header>
 
