@@ -1,6 +1,6 @@
 # Tourism Today magazine delivery roadmap
 
-- [ ] Confirm whether work stays on the project’s connected Lovable Cloud database or moves to the separately supplied database; never place a secret key in app code.
+- [ ] Connect the project to the user-selected external database through a supported secure setup before migrations or data writes; never place a secret key in app code.
 - [ ] Finish bilingual story and writer pages with complete page-specific sharing metadata.
 - [ ] Build the responsive editorial studio: sign-in/account access, join requests, team roles, article review, editing, media, scheduling, and publication.
 - [ ] Deliver 20+ practical article-writing and editorial controls, including structured bilingual content, templates, media, links, preview, SEO, search, status, and publishing workflow.
