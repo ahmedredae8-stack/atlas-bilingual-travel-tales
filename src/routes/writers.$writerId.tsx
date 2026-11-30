@@ -23,8 +23,9 @@ export const Route = createFileRoute("/writers/$writerId")({
     }
     if (!writer) {
       const stories = editorialStories.filter((story) => story.author.id === params.writerId);
-      if (stories.length > 0) {
-        writer = { ...stories[0].author, role: "author", articleCount: stories.length, stories };
+      const firstStory = stories[0];
+      if (firstStory) {
+        writer = { ...firstStory.author, role: "author", articleCount: stories.length, stories };
       }
     }
     let settings = fallbackPublication.settings;
