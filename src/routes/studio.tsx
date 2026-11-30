@@ -181,7 +181,7 @@ function StudioPage() {
     setReadingMinutes(mins);
   }, [wordCount]);
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
+    const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError("");
     setAuthSuccess("");
@@ -189,18 +189,35 @@ function StudioPage() {
 
     try {
       if (authMode === "login") {
-        const error = await signIn(authEmail, authPassword);
-        if (error) setAuthError(error.message);
+        const { error } = await signIn(authEmail, authPassword);
+        if (error) {
+          if (error.message.includes("Invalid login credentials")) {
+            setAuthError("بيانات الدخول غير صحيحة، أو أن البريد لم يُؤكد بعد في Supabase.");
+          } else if (error.message.includes("Email not confirmed")) {
+            setAuthError("البريد الإلكتروني غير مؤكد. يرجى تشغيل أمر SQL لتأكيده.");
+          } else {
+            setAuthError(error.message || "فشل تسجيل الدخول. يرجى التحقق من البيانات.");
+          }
+        }
       } else if (authMode === "signup") {
-        const error = await signUp(authEmail, authPassword, authFullName);
-        if (error) setAuthError(error.message);
-        else setAuthSuccess("تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.");
+        const { error } = await signUp(authEmail, authPassword, authFullName);
+        if (error) {
+          if (error.message.includes("User already registered")) {
+            setAuthError("هذا البريد مسجل بالفعل، يمكنك تسجيل الدخول مباشرة.");
+          } else if (error.message.includes("rate limit")) {
+            setAuthError("تم تجاوز حد إرسال الرسائل مؤقتاً. يُرجى تعطيل Confirm email في Supabase.");
+          } else {
+            setAuthError(error.message);
+          }
+        } else {
+          setAuthSuccess("تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.");
+        }
       } else if (authMode === "join") {
-        const error = await signUp(authEmail, authPassword, authFullName);
+        const { error } = await signUp(authEmail, authPassword, authFullName);
         if (error) {
           setAuthError(error.message);
         } else {
-          setAuthSuccess("تم تسجيل الحساب وإرسال طلب الانضمام إلى إدارة التحرير للمراجعة!");
+          setAuthSuccess("تم إنشاء الحساب بنجاح! تم تسجيل طلب انضمامك إلى فريق التحرير.");
         }
       }
     } catch (err: any) {
