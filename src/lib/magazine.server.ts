@@ -16,6 +16,12 @@ async function parseContentBlocks(value: Json): Promise<ContentBlock[]> {
     const block = candidate as Record<string, Json | undefined>;
     const type = block["type"];
     const text = block["text"];
+
+    if (type === "divider") {
+      blocks.push({ type: "divider" });
+      continue;
+    }
+
     if (typeof text !== "string") continue;
 
     if (type === "paragraph") {
@@ -23,12 +29,18 @@ async function parseContentBlocks(value: Json): Promise<ContentBlock[]> {
       continue;
     }
     if (type === "heading") {
-      blocks.push({ type, text });
+      const level = block["level"] === 3 ? 3 : 2;
+      blocks.push({ type, text, level });
       continue;
     }
     if (type === "quote") {
       const attribution = block["attribution"];
       blocks.push({ type, text, ...(typeof attribution === "string" ? { attribution } : {}) });
+      continue;
+    }
+    if (type === "callout") {
+      const title = block["title"];
+      blocks.push({ type, text, ...(typeof title === "string" ? { title } : {}) });
       continue;
     }
     if (type === "link") {
@@ -110,6 +122,7 @@ async function toPublicStory(
     seoTitleEn: row.seo_title_en,
     seoDescriptionAr: row.seo_description_ar,
     seoDescriptionEn: row.seo_description_en,
+    viewCount: (row as unknown as { views_count?: number }).views_count ?? 0,
   };
 }
 
@@ -152,7 +165,7 @@ export async function loadPublicMagazine(): Promise<MagazinePublication> {
 
   const now = new Date();
   const rows = (articlesResult.data ?? []).filter((row) =>
-    isPublicAtTime(row.status, row.published_at, row.scheduled_at, now),
+    isPublicAtTime(row.status as any, row.published_at, row.scheduled_at, now),
   );
   const profiles = await publicProfilesForRows(rows);
   const stories = await Promise.all(rows.map((row) => toPublicStory(row, profiles)));
@@ -163,7 +176,7 @@ export async function loadPublicMagazine(): Promise<MagazinePublication> {
 
 export async function loadPublicStory(slug: string): Promise<PublicStory | null> {
   const { data } = await supabaseAdmin.from("articles").select("*").eq("slug", slug).maybeSingle();
-  if (!data || !isPublicAtTime(data.status, data.published_at, data.scheduled_at, new Date())) {
+  if (!data || !isPublicAtTime(data.status as any, data.published_at, data.scheduled_at, new Date())) {
     return null;
   }
   const profiles = await publicProfilesForRows([data]);
@@ -186,7 +199,7 @@ export async function loadPublicWriter(id: string): Promise<WriterProfile | null
 
   if (!profileResult.data) return null;
   const rows = (articlesResult.data ?? []).filter((row) =>
-    isPublicAtTime(row.status, row.published_at, row.scheduled_at, new Date()),
+    isPublicAtTime(row.status as any, row.published_at, row.scheduled_at, new Date()),
   );
   if (rows.length === 0) return null;
   const [avatarUrl, profiles] = await Promise.all([
@@ -197,7 +210,7 @@ export async function loadPublicWriter(id: string): Promise<WriterProfile | null
 
   return {
     ...toAuthor(profileResult.data, avatarUrl),
-    role: roleResult.data?.role ?? "author",
+    role: (roleResult.data?.role as any) ?? "author",
     articleCount: stories.length,
     stories,
   };
