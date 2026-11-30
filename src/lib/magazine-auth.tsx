@@ -9,8 +9,8 @@ interface MagazineAuthValue {
   user: User | null;
   token: string | null;
   ready: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-  signUp: (email: string, password: string, fullName?: string) => Promise<{ error: AuthError | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: AuthError | null; data?: any }>;
+  signUp: (email: string, password: string, fullName?: string) => Promise<{ error: AuthError | null; data?: any }>;
   signOut: () => Promise<void>;
 }
 
@@ -26,6 +26,7 @@ export function MagazineAuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     let active = true;
 
+    // الاستماع لتغييرات المصادقة
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       setUser(session?.user ?? null);
@@ -39,6 +40,7 @@ export function MagazineAuthProvider({ children }: PropsWithChildren) {
       }
     });
 
+    // استعادة الجلسة الحالية إن وجدت
     void supabase.auth.getSession().then(({ data: { session } }) => {
       if (!active) return;
       setUser(session?.user ?? null);
@@ -53,19 +55,27 @@ export function MagazineAuthProvider({ children }: PropsWithChildren) {
   }, [queryClient, router]);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error };
+    const res = await supabase.auth.signInWithPassword({ email, password });
+    if (!res.error && res.data?.user) {
+      setUser(res.data.user);
+      setToken(res.data.session?.access_token ?? null);
+    }
+    return { error: res.error, data: res.data };
   };
 
   const signUp = async (email: string, password: string, fullName?: string) => {
-    const { error } = await supabase.auth.signUp({
+    const res = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: fullName ? { full_name: fullName } : {},
       },
     });
-    return { error };
+    if (!res.error && res.data?.user && res.data.session) {
+      setUser(res.data.user);
+      setToken(res.data.session.access_token);
+    }
+    return { error: res.error, data: res.data };
   };
 
   const signOut = async () => {
