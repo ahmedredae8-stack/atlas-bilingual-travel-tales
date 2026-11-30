@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpLeft, ArrowUpRight, Search } from "lucide-react";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => {
     const publication = loaderData ?? fallbackPublication;
     const featured = publication.stories.find((story) => story.featured) ?? publication.stories[0];
-    const title = `${publication.settings.nameAr} — حكايات سفر ووجهات`;
+    const title = `${publication.settings.nameAr} — حكايات سفر ووجهات استثنائية`;
     const description = featured?.excerptAr || publication.settings.taglineAr;
     const image = featured?.coverUrl;
     const meta = [
@@ -60,6 +60,23 @@ function Index() {
   const [categoryKey, setCategoryKey] = useState("");
   const ArrowIcon = locale === "ar" ? ArrowUpLeft : ArrowUpRight;
 
+  // شريط صور سينمائي متحرك بانتقال ناعم متتابع
+  const heroSlides = useMemo(() => [
+    { src: featured?.coverUrl ?? "/misfat-cover.jpg", labelAr: "مسفاة العبريين", labelEn: "Misfat Al Abriyeen" },
+    { src: "/alula-canyon.jpg", labelAr: "أودية العلا ومسارات الصخر", labelEn: "AlUla Sandstone Canyons" },
+    { src: "/jeddah-balad.jpg", labelAr: "رواشين جدة التاريخية", labelEn: "Historic Jeddah Balad" },
+    { src: "/farasan-sea.jpg", labelAr: "شواطئ جزر فرسان البكر", labelEn: "Farasan Islands Turquoise Waters" },
+  ], [featured?.coverUrl]);
+
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
   const categories = useMemo(
     () => [...new Map(stories.map((story) => [story.categoryAr, story])).values()].map((story) => ({
       key: story.categoryAr,
@@ -79,7 +96,6 @@ function Index() {
         .some((value) => value.toLocaleLowerCase(locale).includes(term));
       return okCategory && okSearch;
     });
-    // The cover story already owns the top of the page, so it only repeats while filtering.
     return filtering ? matches : matches.filter((story) => story.id !== featured?.id);
   }, [categoryKey, featured?.id, filtering, locale, search, stories]);
 
@@ -95,13 +111,36 @@ function Index() {
       {featured ? (
         <section className="px-3 pt-3 sm:px-6">
           <div className="relative mx-auto flex min-h-[78svh] max-w-[1320px] overflow-hidden rounded-[2rem] bg-editorial-ink text-editorial-on-ink">
-            <img
-              src={featured.coverUrl ?? "/misfat-cover.jpg"}
-              alt={locale === "ar" ? featured.coverAltAr : featured.coverAltEn}
-              fetchPriority="high"
-              className="hero-zoom absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-editorial-ink/90 via-editorial-ink/35 to-editorial-ink/10" />
+            {heroSlides.map((slide, idx) => (
+              <img
+                key={slide.src}
+                src={slide.src}
+                alt={locale === "ar" ? slide.labelAr : slide.labelEn}
+                fetchPriority={idx === 0 ? "high" : "low"}
+                className={`absolute inset-0 h-full w-full object-cover transition-all duration-[1600ms] ease-out ${
+                  activeSlide === idx
+                    ? "scale-105 opacity-100"
+                    : "scale-100 opacity-0 pointer-events-none"
+                }`}
+              />
+            ))}
+
+            <div className="absolute inset-0 bg-gradient-to-t from-editorial-ink/95 via-editorial-ink/40 to-editorial-ink/15" />
+
+            <div className="absolute bottom-6 end-6 z-20 flex items-center gap-1.5 sm:bottom-10 sm:end-12">
+              {heroSlides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${
+                    activeSlide === idx ? "w-8 bg-editorial-teal" : "w-2 bg-editorial-on-ink/30 hover:bg-editorial-on-ink/60"
+                  }`}
+                />
+              ))}
+            </div>
+
             <div className="relative z-10 flex w-full flex-col justify-end gap-10 p-6 sm:p-12 lg:p-16">
               <div className="max-w-3xl">
                 <p className="rise w-fit rounded-full border border-editorial-on-ink/25 bg-editorial-on-ink/10 px-4 py-1.5 text-sm backdrop-blur-md" style={{ "--d": "100ms" } as CSSProperties}>
@@ -114,7 +153,7 @@ function Index() {
                   {t("heroSubline")}
                 </p>
                 <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--d": "550ms" } as CSSProperties}>
-                  <Button asChild size="lg" className="rounded-full bg-editorial-teal px-7 text-editorial-ink hover:bg-editorial-teal/90">
+                  <Button asChild size="lg" className="rounded-full bg-editorial-teal px-7 text-editorial-ink font-semibold hover:bg-editorial-teal/90">
                     <Link to="/stories/$slug" params={{ slug: featured.slug }}>
                       {t("readStory")}
                       <ArrowIcon aria-hidden="true" />
@@ -149,7 +188,7 @@ function Index() {
       <section id="stories" className="scroll-mt-24 px-3 py-20 sm:px-6 sm:py-28">
         <div className="mx-auto max-w-[1320px]">
           <Reveal className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.5fr)] md:items-end">
-            <SectionHead title={tr("أحدث القصص", "Latest stories")} sub={t("latestStoriesSubtitle")} />
+            <SectionHead title={tr("أحدث القصص والرحلات", "Latest stories")} sub={t("latestStoriesSubtitle")} />
             <div className="relative">
               <Search aria-hidden="true" className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
