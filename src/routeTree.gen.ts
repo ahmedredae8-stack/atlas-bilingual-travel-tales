@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as StoriesSlugRouteImport } from './routes/stories.$slug'
 import { Route as WritersWriterIdRouteImport } from './routes/writers.$writerId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StoriesSlugRoute = StoriesSlugRouteImport.update({
@@ -31,30 +37,34 @@ const WritersWriterIdRoute = WritersWriterIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/studio': typeof StudioRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/writers/$writerId': typeof WritersWriterIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/studio': typeof StudioRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/writers/$writerId': typeof WritersWriterIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/studio': typeof StudioRoute
   '/stories/$slug': typeof StoriesSlugRoute
   '/writers/$writerId': typeof WritersWriterIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/stories/$slug' | '/writers/$writerId'
+  fullPaths: '/' | '/studio' | '/stories/$slug' | '/writers/$writerId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/stories/$slug' | '/writers/$writerId'
-  id: '__root__' | '/' | '/stories/$slug' | '/writers/$writerId'
+  to: '/' | '/studio' | '/stories/$slug' | '/writers/$writerId'
+  id: '__root__' | '/' | '/studio' | '/stories/$slug' | '/writers/$writerId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StudioRoute: typeof StudioRoute
   StoriesSlugRoute: typeof StoriesSlugRoute
   WritersWriterIdRoute: typeof WritersWriterIdRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stories/$slug': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StudioRoute: StudioRoute,
   StoriesSlugRoute: StoriesSlugRoute,
   WritersWriterIdRoute: WritersWriterIdRoute,
 }
