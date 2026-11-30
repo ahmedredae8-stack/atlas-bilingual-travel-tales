@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpLeft, ArrowUpRight, Globe2, Menu, X } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, FileEdit, Globe2, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -15,8 +15,16 @@ const NAV = [
 function BrandLogo({ settings, className }: { settings: MagazineSettings; className: string }) {
   const { locale } = useMagazineLocale();
   const name = locale === "ar" ? settings.nameAr : settings.nameEn;
-  // The logo can be replaced from the studio; the supplied logo is the default.
-  return <img src={settings.logoUrl ?? "/brand/logo.png"} alt={name} className={className} />;
+  // عرض شفاف بدون مربع أبيض وخلفية مع ظل ناعم وتكبير أنيق
+  return (
+    <div className="relative inline-flex items-center">
+      <img
+        src={settings.logoUrl ?? "/brand/logo.png"}
+        alt={name}
+        className={`${className} transition-transform duration-300 hover:scale-105 drop-shadow-[0_4px_12px_rgba(0,0,0,0.08)]`}
+      />
+    </div>
+  );
 }
 
 export function MagazineHeader({ settings }: { settings: MagazineSettings }) {
@@ -36,11 +44,11 @@ export function MagazineHeader({ settings }: { settings: MagazineSettings }) {
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6" dir={dir}>
       <div
         className={`mx-auto flex max-w-[1320px] items-center gap-2 rounded-[1.75rem] border px-3 py-1.5 backdrop-blur-xl transition-all duration-300 sm:px-5 ${
-          scrolled ? "border-border bg-card/90 shadow-lg shadow-editorial-ink/5" : "border-transparent bg-card/70"
+          scrolled ? "border-border bg-card/90 shadow-lg shadow-editorial-ink/5" : "border-transparent bg-card/75"
         }`}
       >
         <Link to="/" aria-label={name} className="flex shrink-0 items-center">
-          <BrandLogo settings={settings} className="h-14 w-auto max-w-[220px] object-contain sm:h-16" />
+          <BrandLogo settings={settings} className="h-12 w-auto max-w-[200px] object-contain sm:h-14" />
         </Link>
 
         <nav className="mx-auto hidden items-center gap-1 md:flex" aria-label={tr("التنقل الرئيسي", "Main navigation")}>
@@ -54,6 +62,13 @@ export function MagazineHeader({ settings }: { settings: MagazineSettings }) {
               {locale === "ar" ? item.ar : item.en}
             </Link>
           ))}
+          <Link
+            to="/studio"
+            className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-editorial-teal-deep transition-colors hover:bg-editorial-teal/20"
+          >
+            <FileEdit className="h-3.5 w-3.5" />
+            {locale === "ar" ? "غرفة التحرير" : "Editorial Studio"}
+          </Link>
         </nav>
 
         <div className="ms-auto flex items-center gap-1 md:ms-0">
@@ -68,6 +83,18 @@ export function MagazineHeader({ settings }: { settings: MagazineSettings }) {
             <Globe2 aria-hidden="true" />
             <span>{locale === "ar" ? "EN" : "عربي"}</span>
           </Button>
+
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="hidden rounded-full border-editorial-teal/40 bg-editorial-teal/10 text-xs font-semibold text-editorial-teal-deep hover:bg-editorial-teal/20 sm:inline-flex"
+          >
+            <Link to="/studio">
+              {locale === "ar" ? "دخول المحررين" : "Studio"}
+            </Link>
+          </Button>
+
           <Button
             type="button"
             variant="ghost"
@@ -95,6 +122,14 @@ export function MagazineHeader({ settings }: { settings: MagazineSettings }) {
               {locale === "ar" ? item.ar : item.en}
             </Link>
           ))}
+          <Link
+            to="/studio"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-2xl bg-editorial-teal/15 px-4 py-3 text-base font-semibold text-editorial-teal-deep"
+          >
+            <FileEdit className="h-4 w-4" />
+            {locale === "ar" ? "غرفة التحرير (Studio)" : "Editorial Studio"}
+          </Link>
         </nav>
       ) : null}
     </header>
@@ -110,27 +145,36 @@ export function MagazineFooter({ settings }: { settings: MagazineSettings }) {
       <div className="mx-auto max-w-[1320px] rounded-[2rem] bg-editorial-ink px-6 py-10 text-editorial-on-ink sm:px-12 sm:py-14">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1.2fr)_auto] md:items-end">
           <div>
-            <Link to="/" aria-label={name} className="inline-flex rounded-2xl bg-[#FAF9FB] p-2">
-              <BrandLogo settings={settings} className="h-16 w-auto max-w-[220px] object-contain" />
+            <Link to="/" aria-label={name} className="inline-flex items-center">
+              <BrandLogo settings={settings} className="h-16 w-auto max-w-[220px] object-contain drop-shadow-[0_4px_16px_rgba(255,255,255,0.1)]" />
             </Link>
             <p className="mt-5 max-w-md text-sm leading-7 text-editorial-on-ink/70">{t("footerLine")}</p>
           </div>
-          <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm" aria-label={tr("روابط التذييل", "Footer links")}>
-            {NAV.map((item) => (
+          <div className="flex flex-col gap-4">
+            <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm" aria-label={tr("روابط التذييل", "Footer links")}>
+              {NAV.map((item) => (
+                <Link
+                  key={item.hash}
+                  to="/"
+                  hash={item.hash}
+                  className="inline-flex items-center gap-1.5 text-editorial-on-ink/80 transition-colors hover:text-editorial-teal"
+                >
+                  {locale === "ar" ? item.ar : item.en}
+                  {locale === "ar" ? <ArrowUpLeft aria-hidden="true" className="h-3.5 w-3.5" /> : <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />}
+                </Link>
+              ))}
               <Link
-                key={item.hash}
-                to="/"
-                hash={item.hash}
-                className="inline-flex items-center gap-1.5 text-editorial-on-ink/80 transition-colors hover:text-editorial-teal"
+                to="/studio"
+                className="inline-flex items-center gap-1.5 text-editorial-teal transition-colors hover:underline"
               >
-                {locale === "ar" ? item.ar : item.en}
-                {locale === "ar" ? <ArrowUpLeft aria-hidden="true" className="h-3.5 w-3.5" /> : <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />}
+                {locale === "ar" ? "غرفة التحرير" : "Editorial Studio"}
+                <FileEdit className="h-3.5 w-3.5" />
               </Link>
-            ))}
-          </nav>
+            </nav>
+          </div>
         </div>
         <p className="mt-10 border-t border-editorial-on-ink/15 pt-5 text-xs text-editorial-on-ink/55">
-          © {new Date().getFullYear()} {name}
+          © {new Date().getFullYear()} {name} · جميع الحقوق محفوظة
         </p>
       </div>
     </footer>
