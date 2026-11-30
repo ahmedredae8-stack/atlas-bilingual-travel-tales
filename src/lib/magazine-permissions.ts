@@ -1,30 +1,30 @@
-import type { ArticleStatus, MagazineRole } from "@/lib/magazine-types";
+import type { ArticleStatus, MagazineRole } from "./magazine-types";
 
-export function canPublishArticle(roles: MagazineRole[]): boolean {
+export function canPublishArticle(roles: MagazineRole[]) {
   return roles.includes("admin") || roles.includes("editor");
+}
+
+export function canManageTeam(roles: MagazineRole[]) {
+  return roles.includes("admin");
 }
 
 export function canEditArticle(
   roles: MagazineRole[],
-  articleAuthorId: string,
   userId: string,
+  articleAuthorId: string,
   status: ArticleStatus,
-): boolean {
+) {
   if (canPublishArticle(roles)) return true;
-  return roles.includes("author") && articleAuthorId === userId && status === "draft";
+  return roles.includes("author") && articleAuthorId === userId && (status === "draft" || status === "in_review");
 }
 
 export function isPublicAtTime(
   status: ArticleStatus,
   publishedAt: string | null,
   scheduledAt: string | null,
-  now: Date,
-): boolean {
-  if (status === "published") {
-    return publishedAt !== null && new Date(publishedAt).getTime() <= now.getTime();
-  }
-  if (status === "scheduled") {
-    return scheduledAt !== null && new Date(scheduledAt).getTime() <= now.getTime();
-  }
-  return false;
+  now = new Date(),
+) {
+  if (status === "published") return true;
+  if (status !== "scheduled" || !scheduledAt) return false;
+  return new Date(scheduledAt).getTime() <= now.getTime();
 }
